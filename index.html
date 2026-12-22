@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookVault — Personal Reading Library | Kitaab kholo, duniya khul jayegi</title>
+<meta name="description" content="BookVault is a premium personal reading library: shelves, reading progress, star ratings, yearly goal, daily page log and genre insights — saved privately in your browser.">
+<meta property="og:title" content="BookVault — Personal Reading Library">
+<meta property="og:description" content="Kitaab kholo, duniya khul jayegi. Track shelves, progress, ratings and your reading goal.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2314201c'/%3E%3Cpath d='M18 14h13v36H18zM33 14h13v36H33z' fill='%23f4ecd9'/%3E%3Cpath d='M32 14v36' stroke='%23c19a3d' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">▦</span> BookVault</a>
+  <div class="top-actions">
+    <button class="ghost-btn" id="exportBtn" type="button">Export</button>
+    <button class="ghost-btn" id="resetBtn" type="button">Reset sample</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <p class="eyebrow">📚 Personal reading library</p>
+    <h1>Kitaab kholo,<br><em>duniya khul jayegi.</em></h1>
+    <p class="sub">Apni shelf, apni raftaar. Track what you're reading, rate what you finished, and watch your yearly goal fill up — sab kuch sirf tumhare browser mein, koi login nahi.</p>
+    <div class="stats" role="list" aria-label="Library statistics">
+      <div class="stat"><b data-count id="statBooks">0</b><span>books on shelf</span></div>
+      <div class="stat"><b data-count id="statPages">0</b><span>pages read</span></div>
+      <div class="stat"><b data-count id="statFinished">0</b><span>finished</span></div>
+      <div class="stat"><b id="statRating">–</b><span>avg rating ★</span></div>
+    </div>
+  </section>
+
+  <section class="panel goal-panel reveal" aria-labelledby="goalTitle">
+    <div class="goal-left">
+      <h2 id="goalTitle">🎯 Is saal ka goal</h2>
+      <p class="muted" id="goalText"></p>
+      <div class="track" role="progressbar" aria-label="Yearly reading goal" aria-valuemin="0" aria-valuemax="100" id="goalTrack"><div class="fill" id="goalFill"></div></div>
+      <div class="goal-controls">
+        <label>Goal <input type="number" id="goalInput" min="1" max="200" step="1" aria-label="Yearly book goal"> books</label>
+        <button class="btn small" id="goalSave" type="button">Set goal</button>
+      </div>
+    </div>
+    <div class="goal-right">
+      <h3>📖 Aaj kitne page padhe?</h3>
+      <div class="page-log">
+        <button class="chip" type="button" data-pages="5">+5</button>
+        <button class="chip" type="button" data-pages="10">+10</button>
+        <button class="chip" type="button" data-pages="20">+20</button>
+        <input type="number" id="customPages" min="1" max="1000" placeholder="Custom" aria-label="Custom pages read today">
+        <button class="btn small" id="logPagesBtn" type="button">Log karo</button>
+      </div>
+      <p class="muted" id="todayText"></p>
+      <div class="week" id="weekChart" aria-label="Pages read in the last 7 days"></div>
+    </div>
+  </section>
+
+  <section class="panel reveal" aria-labelledby="pickTitle">
+    <div class="pick-row">
+      <div>
+        <h2 id="pickTitle">🌙 Aaj raat kya padhein?</h2>
+        <p class="muted" id="pickText">Button dabao — tumhari shelf se ek kitaab chunta hoon.</p>
+      </div>
+      <button class="btn" id="pickBtn" type="button">✨ Mere liye chuno</button>
+    </div>
+    <blockquote class="quote" id="quoteBox"></blockquote>
+  </section>
+
+  <section class="controls reveal" aria-label="Library controls">
+    <div class="shelf-tabs" role="tablist" aria-label="Shelves">
+      <button class="tab active" type="button" data-shelf="all" role="tab" aria-selected="true">Sab</button>
+      <button class="tab" type="button" data-shelf="reading" role="tab" aria-selected="false">📖 Reading</button>
+      <button class="tab" type="button" data-shelf="want" role="tab" aria-selected="false">🔖 Want to read</button>
+      <button class="tab" type="button" data-shelf="finished" role="tab" aria-selected="false">✅ Finished</button>
+      <button class="tab" type="button" data-shelf="fav" role="tab" aria-selected="false">❤️ Favourites</button>
+    </div>
+    <div class="control-row">
+      <input type="search" id="searchInput" placeholder="🔎 Title ya author dhundho…" aria-label="Search books">
+      <select id="genreSelect" aria-label="Filter by genre"><option value="all">All genres</option></select>
+      <select id="sortSelect" aria-label="Sort books">
+        <option value="recent">Sort: Recent</option>
+        <option value="title">Sort: Title A–Z</option>
+        <option value="rating">Sort: Rating</option>
+        <option value="progress">Sort: Progress</option>
+        <option value="pages">Sort: Pages</option>
+      </select>
+    </div>
+    <p class="showing" id="showingText" aria-live="polite"></p>
+  </section>
+
+  <section class="grid" id="bookGrid" aria-label="Books"></section>
+  <div class="empty" id="emptyState" hidden>
+    <div class="empty-icon" aria-hidden="true">📭</div>
+    <h3>Is shelf pe kuch nahi mila</h3>
+    <p>Search badlo, ya neeche se ek nayi kitaab jodo.</p>
+  </div>
+
+  <section class="two-col">
+    <form class="panel reveal" id="addForm" aria-labelledby="addTitle">
+      <h2 id="addTitle">➕ Nayi kitaab jodo</h2>
+      <label>Title *<input id="fTitle" required maxlength="80" placeholder="e.g. The Guide"></label>
+      <label>Author *<input id="fAuthor" required maxlength="60" placeholder="e.g. R. K. Narayan"></label>
+      <div class="form-row">
+        <label>Genre
+          <select id="fGenre">
+            <option>Fiction</option><option>Self-help</option><option>Finance</option>
+            <option>Science</option><option>History</option><option>Biography</option>
+            <option>Tech</option><option>Poetry</option><option>Other</option>
+          </select>
+        </label>
+        <label>Pages<input id="fPages" type="number" min="1" max="5000" value="250"></label>
+        <label>Shelf
+          <select id="fShelf">
+            <option value="want">Want to read</option>
+            <option value="reading">Reading</option>
+            <option value="finished">Finished</option>
+          </select>
+        </label>
+      </div>
+      <p class="error" id="formError" role="alert"></p>
+      <button class="btn" type="submit">Shelf pe rakho →</button>
+    </form>
+
+    <section class="panel reveal" aria-labelledby="insightsTitle">
+      <h2 id="insightsTitle">📊 Shelf insights</h2>
+      <div id="genreBars"></div>
+      <hr>
+      <div id="shelfBars"></div>
+      <p class="muted small">Sample shelf se shuru hota hai — apni kitaabein jodo, sample hatao, sab localStorage mein save rahega.</p>
+      <button class="ghost-btn" id="copyBtn" type="button">📋 Reading summary copy karo</button>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <p>BookVault · 100% in-browser · No login, no tracking — tumhari shelf, tumhara data.</p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
