@@ -151,3 +151,192 @@ footer{text-align:center;padding:26px 16px 40px;color:var(--muted);font-family:s
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
 }
+
+/* ============================================================
+   UNIQUE IDENTITY — "Old Library Shelf" (Uniqueness pass)
+   Deep-green library wall + brass label plates + book-spine
+   cards standing on wooden shelf planks. Palatino / Book
+   Antiqua serif feel (system stack only, no webfont, no
+   Georgia). Date-stamp chips in typewriter mono. Distinct
+   from RecallCards' walnut catalogue drawer: this is a green
+   wall with spines pulled off a shelf, not card drawers.
+   Override layer only — features/IDs/localStorage untouched.
+   ============================================================ */
+:root{
+  --wall:#0e2a1f; --wall2:#123526; --wall3:#0a1f16;
+  --brass-plate:#c9a24b; --brass-dark:#8a6a24; --brass-lite:#e8cf8f;
+  --page:#f6efdb; --page2:#efe4c6; --ink-green:#173327;
+  --wood:#5a3d22; --wood-dark:#3e2a16;
+  --serif:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",serif;
+  --stamp:"Courier New",Courier,monospace;
+}
+body{font-family:var(--serif);color:#e9e0c8;overflow-x:clip;
+  background:
+    radial-gradient(760px 420px at 50% -8%,rgba(201,162,75,.16),transparent 62%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 92px),
+    linear-gradient(180deg,var(--wall2),var(--wall) 38%,var(--wall3))}
+.grain{display:none} /* no grain/blur on mobile */
+::selection{background:var(--brass-plate);color:var(--wall3)}
+
+/* Topbar = dark wood shelf edge with brass strip, no glass blur */
+.topbar{background:linear-gradient(180deg,#173d2b,var(--wall3));backdrop-filter:none;
+  border-bottom:4px solid var(--wood);box-shadow:0 4px 0 var(--brass-dark),0 14px 26px rgba(0,0,0,.4)}
+.brand{font-family:var(--serif);letter-spacing:.06em;text-transform:uppercase;font-size:19px}
+.brand-mark{color:var(--brass-lite)}
+
+/* Buttons = engraved brass label plates (square, riveted corners) */
+.btn,.ghost-btn,.mini-btn{border-radius:3px;font-family:var(--stamp);
+  letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+.btn{color:#2c1f08;border:1px solid var(--brass-dark);
+  background:
+    radial-gradient(circle 3px at 9px 9px,#6e541c 98%,transparent),
+    radial-gradient(circle 3px at calc(100% - 9px) 9px,#6e541c 98%,transparent),
+    radial-gradient(circle 3px at 9px calc(100% - 9px),#6e541c 98%,transparent),
+    radial-gradient(circle 3px at calc(100% - 9px) calc(100% - 9px),#6e541c 98%,transparent),
+    linear-gradient(180deg,var(--brass-lite),var(--brass-plate) 55%,#a97f2e);
+  box-shadow:inset 0 0 0 3px rgba(255,244,200,.35),0 5px 0 var(--wood-dark),0 14px 24px rgba(0,0,0,.35)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px rgba(255,244,200,.35),0 1px 0 var(--wood-dark)}
+.btn.small{background:linear-gradient(180deg,#1d4a35,#123526);color:var(--brass-lite);
+  border-color:var(--brass-dark);box-shadow:0 4px 0 var(--wood-dark)}
+.ghost-btn{border:1.5px solid var(--brass-plate);background:rgba(201,162,75,.08)}
+.panel .ghost-btn{color:var(--ink-green);border-color:var(--brass-dark);background:rgba(201,162,75,.14)}
+.mini-btn{background:var(--ink-green);color:var(--brass-lite);border:1px solid var(--brass-dark);
+  box-shadow:0 3px 0 var(--wood-dark)}
+.mini-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--wood-dark)}
+.mini-btn.danger{background:transparent;color:#8a2f2f;border-color:#c49a8a;box-shadow:none}
+
+/* Hero = brass-rimmed library plaque hung on the green wall,
+   standing on a thick wooden shelf line */
+.hero{margin-top:26px;text-align:center;padding:clamp(30px,6vw,54px) clamp(18px,5vw,52px) 30px;
+  background:linear-gradient(180deg,rgba(246,239,219,.06),rgba(0,0,0,.16));
+  border:2px solid var(--brass-plate);outline:1px solid rgba(201,162,75,.45);outline-offset:6px;
+  border-radius:4px;box-shadow:inset 0 0 0 4px rgba(10,31,22,.55),0 24px 44px rgba(0,0,0,.4)}
+.hero::after{content:"";display:block;height:12px;margin:28px -18px -42px;
+  background:linear-gradient(180deg,#7a552e,var(--wood) 45%,var(--wood-dark));
+  box-shadow:0 10px 18px rgba(0,0,0,.45)}
+.eyebrow{display:inline-block;font-family:var(--stamp);color:#2c1f08;letter-spacing:.18em;
+  background:linear-gradient(180deg,var(--brass-lite),var(--brass-plate));
+  border:1px solid var(--brass-dark);border-radius:2px;padding:6px 14px;
+  box-shadow:inset 0 0 0 2px rgba(255,244,200,.4),0 3px 0 var(--wood-dark)}
+h1{font-family:var(--serif);color:var(--page);font-weight:700;letter-spacing:.01em}
+h1 em{color:var(--brass-lite)}
+.sub{color:#d8cda9;margin-inline:auto}
+.stats{margin-top:30px}
+/* Stats = small brass catalogue plates screwed to the plaque */
+.stat{background:linear-gradient(180deg,#f3e3ae,#cfa855);color:#2c1f08;border-radius:3px;
+  border:1px solid var(--brass-dark);border-bottom:4px solid var(--brass-dark);
+  box-shadow:inset 0 0 0 3px rgba(255,248,220,.45),0 6px 14px rgba(0,0,0,.35)}
+.stat b{font-family:var(--serif)}
+.stat span{font-family:var(--stamp);color:#5c4714}
+
+/* Panels = cream catalogue sheets pinned on the wall */
+.panel{background:linear-gradient(180deg,var(--page),var(--page2));color:var(--ink-green);
+  border:1px solid #cdbb8d;border-top:7px solid var(--ink-green);border-radius:4px;
+  box-shadow:0 6px 0 -2px var(--wood),0 22px 36px rgba(0,0,0,.38)}
+.panel::before{display:none} /* kill generic sheen sweep */
+.panel h2,.panel h3{font-family:var(--serif);color:var(--ink-green);
+  border-bottom:2px solid rgba(138,106,36,.4);padding-bottom:7px}
+.muted{color:#5d6a5a}
+.quote{background:repeating-linear-gradient(180deg,#fbf5e2 0 27px,#e3d3a8 27px 28px);
+  border-left:6px solid #8a2f2f;border-radius:2px;color:#3c4a3a}
+.quote cite{font-family:var(--stamp);color:#8a2f2f}
+
+/* Date-stamp chips / shelf tabs / badges: dashed stamp ink, slight tilt */
+.chip,.tab,.badge{font-family:var(--stamp);text-transform:uppercase;letter-spacing:.08em;
+  border-radius:3px;transform:rotate(-1deg)}
+.chip{border:2px dashed #7a2e2e;background:rgba(122,46,46,.06);color:#7a2e2e}
+.chip:nth-child(even){transform:rotate(1.2deg)}
+.chip:hover{transform:rotate(0) translateY(-2px)}
+.tab{border:2px dashed rgba(232,207,143,.65);background:transparent;color:var(--brass-lite)}
+.tab:nth-child(even){transform:rotate(.8deg)}
+.tab:hover{transform:rotate(0) translateY(-2px)}
+.tab.active{background:linear-gradient(180deg,var(--brass-lite),var(--brass-plate));
+  color:#2c1f08;border:2px solid var(--brass-dark);transform:rotate(0) translateY(-2px);
+  box-shadow:0 4px 0 var(--wood-dark)}
+.badge{border:1.5px dashed currentColor;background:transparent}
+.badge.reading{color:#8a5a14}.badge.finished{color:#2e6b3e}.badge.want{color:#8a2f2f}
+.showing{font-family:var(--stamp);color:#cdbf9d;letter-spacing:.06em}
+
+/* Inputs = ruled catalogue-card fields */
+input,select{border-radius:3px;border:1.5px solid #b8a678;background:#fffdf2;
+  font-family:var(--stamp);color:var(--ink-green)}
+input:focus,select:focus,button:focus-visible{outline:3px solid rgba(201,162,75,.65)}
+.controls input,.controls select{background:var(--page)}
+
+/* Goal / progress = brass ruler with tick stripes, squared ends */
+.track,.progress-track,.bar-track{border-radius:2px;background:#ddd0a8;border:1px solid #b8a678}
+.fill,.progress-fill{border-radius:0;
+  background:repeating-linear-gradient(90deg,var(--brass-plate) 0 14px,var(--brass-dark) 14px 16px)}
+.bar-fill{border-radius:0;background:repeating-linear-gradient(90deg,#1d4a35 0 12px,#2e6b4a 12px 14px)}
+.bar-row{font-family:var(--stamp)}
+
+/* Week bars = little book spines of varied colours on the shelf */
+.week{border-bottom:8px solid var(--wood);padding-bottom:0}
+.week-bar{border-radius:2px 2px 0 0;box-shadow:inset 3px 0 0 rgba(255,248,231,.35)}
+.week-col:nth-child(1) .week-bar{background:#7a2e2e}
+.week-col:nth-child(2) .week-bar{background:#1d4a35}
+.week-col:nth-child(3) .week-bar{background:#a97f2e}
+.week-col:nth-child(4) .week-bar{background:#2e4a6b}
+.week-col:nth-child(5) .week-bar{background:#5b3a63}
+.week-col:nth-child(6) .week-bar{background:#2e6b5e}
+.week-col:nth-child(7) .week-bar{background:#8a4a22}
+.week-col.today .week-bar{background:linear-gradient(180deg,var(--brass-lite),var(--brass-dark))}
+.week-col span,.week-col b{font-family:var(--stamp)}
+
+/* ---- Book cards = books standing on a shelf plank ----
+   Thick coloured spine band down the left edge (colour cycles
+   by nth-child), page-block cream body, wooden plank shadow
+   under every card; hover pulls the book out of the row. */
+.grid{gap:30px 20px;margin-top:20px}
+.book{position:relative;background:linear-gradient(90deg,#e7dcc0,#fbf5e2 26px);
+  border:1px solid #c3ae7c;border-radius:3px 8px 8px 3px;padding:16px 16px 18px 34px;
+  color:var(--ink-green);
+  box-shadow:0 14px 0 -5px var(--wood),0 16px 0 -5px var(--wood-dark),
+    0 30px 26px -16px rgba(0,0,0,.55);
+  transition:transform .38s cubic-bezier(.22,1.2,.36,1),box-shadow .38s}
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;
+  border-radius:3px 0 0 3px;background:#7a2e2e;
+  box-shadow:inset -4px 0 6px rgba(0,0,0,.35),inset 3px 0 0 rgba(255,248,231,.28);
+  background-image:repeating-linear-gradient(180deg,transparent 0 34px,rgba(232,207,143,.75) 34px 37px,transparent 37px 72px)}
+.book:nth-child(5n+2)::before{background-color:#1d4a35}
+.book:nth-child(5n+3)::before{background-color:#a97f2e}
+.book:nth-child(5n+4)::before{background-color:#2e4a6b}
+.book:nth-child(5n)::before{background-color:#5b3a63}
+.book:hover,.book:focus-within{transform:translateY(-9px) rotate(-.5deg);
+  box-shadow:0 22px 0 -5px var(--wood),0 24px 0 -5px var(--wood-dark),
+    0 44px 34px -16px rgba(0,0,0,.6)}
+/* Varied cover heights, like real books of different sizes */
+.cover{border-radius:2px 8px 8px 2px;font-family:var(--serif)}
+.book:nth-child(3n+1) .cover{height:158px}
+.book:nth-child(3n+2) .cover{height:138px}
+.book:nth-child(3n) .cover{height:168px}
+.cover h3{font-family:var(--serif)}
+.cover .genre{font-family:var(--stamp)}
+.fav-btn{border-radius:3px;background:rgba(246,239,219,.95);
+  border:1.5px dashed #8a6a24;box-shadow:0 3px 0 rgba(62,42,22,.5)}
+.meta{font-family:var(--stamp);color:#6a725f}
+.star{color:#cbbd92}.star.on{color:var(--brass-dark)}
+.empty{border:2px dashed rgba(201,162,75,.6);border-radius:4px;
+  background:rgba(246,239,219,.06);color:#e9e0c8}
+form label{font-family:var(--stamp);letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.error{font-family:var(--stamp)}
+hr{border-top:2px dashed #b8a678}
+footer{color:#a99c76;font-family:var(--stamp);letter-spacing:.05em}
+.toast{background:linear-gradient(180deg,var(--brass-lite),var(--brass-plate));color:#2c1f08;
+  border:1px solid var(--brass-dark);border-radius:3px;font-family:var(--stamp);
+  box-shadow:0 6px 0 var(--wood-dark),0 20px 34px rgba(0,0,0,.45)}
+
+@media(max-width:760px){
+  .hero{outline-offset:3px}
+  .hero::after{margin-inline:-10px}
+  .book{padding-left:30px}
+  .book:nth-child(3n) .cover{height:150px}
+}
+@media(prefers-reduced-motion:reduce){
+  .book,.chip,.tab,.btn{transition:none}
+  .book:hover,.book:focus-within{transform:none}
+}
+/* GSAP owns hero-plaque drop + book pull-out; without JS both are
+   simply visible (no CSS-hidden states anywhere in this layer). */
+.hero,.book{animation:none}

@@ -1,12 +1,16 @@
-/* GSAP Enhance — shared premium animation layer for Siddhesh's sites.
+/* BookVault — "book pull-out" animation personality (Uniqueness pass).
+   Identity: Old Library Shelf. The brass plaque drops onto the green
+   wall, stat plates screw in, shelf tabs stamp down like a date
+   stamp, and book cards slide in from the left with a slight
+   rotation settle — as if pulled out of a shelf row.
    Safe by design:
    - No GSAP (CDN fail / offline)  -> does nothing, site works as before.
    - prefers-reduced-motion        -> does nothing.
-   - Never hides content via CSS; initial states are set by GSAP only.
-   - Transform/opacity only. No scroll-jacking, no pinning, no blur/filter.
-   - Never animates canvas, editors, inputs, video/ASCII stages, app screens,
-     or elements the site's own .reveal system already handles.
-   - Idempotent: a second run is a no-op. */
+   - Never hides content via CSS; initial states are set by GSAP only,
+     with a safety timer that force-clears anything left hidden.
+   - Transform/opacity only. Inputs, selects and form controls are
+     never animated. Re-rendered book cards (filter/search/add) are
+     left alone — only the first shelf load pulls out. */
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
@@ -20,124 +24,104 @@
   var hasST = typeof window.ScrollTrigger !== "undefined";
   if (hasST) gsap.registerPlugin(window.ScrollTrigger);
 
-  var fine = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+  var CLEAR = "transform,opacity,visibility";
 
-  /* Elements we must never touch: app stages, canvases, editors, inputs,
-     inactive SPA views/screens, dialogs, and the site's own .reveal items. */
-  var EXCLUDE =
-    "canvas, textarea, input, select, [contenteditable], [hidden], " +
-    ".studio, .stage, .stage-wrap, .controls, .editor, .code-editor, " +
-    ".screen, .view, .sheet, .modal, .auth-sheet, dialog, .reveal";
-
-  function excluded(el) {
-    return !el || (el.closest && el.closest(EXCLUDE));
-  }
-  function pick(sel, root) {
-    var list = (root || document).querySelectorAll(sel);
-    var out = [];
-    for (var i = 0; i < list.length; i++) if (!excluded(list[i])) out.push(list[i]);
-    return out;
-  }
   function visible(el) {
     var r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   }
+  function list(sel) {
+    return Array.prototype.slice.call(document.querySelectorAll(sel)).filter(visible);
+  }
+  /* Safety net: nothing may stay hidden if a trigger never fires. */
+  function safety(els) {
+    setTimeout(function () {
+      els.forEach(function (el) {
+        if (gsap.getProperty(el, "opacity") === 0) {
+          gsap.set(el, { clearProps: CLEAR });
+        }
+      });
+    }, 4000);
+  }
 
   function run() {
-    /* ---------- 1. Header / nav entrance ---------- */
-    var header = document.querySelector("header");
-    if (header && visible(header)) {
-      gsap.from(header, { y: -18, autoAlpha: 0, duration: 0.7, ease: "power3.out", clearProps: "transform,opacity,visibility" });
+    /* 1. Wooden topbar shelf edge drops into place */
+    var topbar = document.querySelector(".topbar");
+    if (topbar && visible(topbar)) {
+      gsap.from(topbar, {
+        y: -34, autoAlpha: 0, duration: 0.55, ease: "power3.out",
+        clearProps: CLEAR
+      });
     }
 
-    /* ---------- 2. Hero entrance ----------
-       Active SPA view/screen heroes are allowed (PyForge home, VIRALCUT home);
-       inactive ones stay untouched. */
-    var hero = document.querySelector(".hero") ||
-      document.querySelector(".view.is-active .hero, .screen.active .hero") ||
-      document.querySelector(".view.is-active, .screen.active");
-    if (hero) {
-      var bits = [];
-      var h1 = hero.querySelector("h1");
-      if (h1 && !h1.classList.contains("reveal")) bits.push(h1);
-      var subs = hero.querySelectorAll(":scope > p, .hero-sub, .subtitle, .lede, .tagline");
-      for (var i = 0; i < subs.length && bits.length < 4; i++) {
-        if (!subs[i].classList.contains("reveal")) bits.push(subs[i]);
-      }
-      var ctas = hero.querySelectorAll(".hero-cta, .cta-row, .hero-actions, .btn-row");
-      for (var j = 0; j < ctas.length && bits.length < 6; j++) {
-        if (!ctas[j].classList.contains("reveal")) bits.push(ctas[j]);
-      }
-      bits = bits.filter(visible);
+    /* 2. Hero plaque drops onto the wall and settles level */
+    var hero = document.querySelector(".hero");
+    if (hero && visible(hero)) {
+      gsap.from(hero, {
+        y: -42, rotation: -0.7, autoAlpha: 0, duration: 0.8, delay: 0.08,
+        ease: "back.out(1.15)", transformOrigin: "50% 0%", clearProps: CLEAR
+      });
+      var bits = list(".hero .eyebrow, .hero h1, .hero .sub");
       if (bits.length) {
         gsap.from(bits, {
-          y: 28, autoAlpha: 0, duration: 0.85, stagger: 0.1,
-          ease: "power3.out", delay: 0.08, clearProps: "transform,opacity,visibility"
+          y: 16, autoAlpha: 0, duration: 0.6, stagger: 0.1, delay: 0.3,
+          ease: "power3.out", clearProps: CLEAR
         });
       }
     }
 
-    /* ---------- 3. Scroll reveals (sections' headings + cards) ----------
-       Skips .reveal (site's own system) and all excluded zones.
-       once:true, transform/opacity only — zero ongoing cost after entry. */
-    if (hasST) {
-      var targets = pick(
-        "main section > h2, .section-head, .card, .panel, .tile, " +
-        ".feature-card, .price-card, .pricing-card, .stat, .skill-tile"
-      ).filter(function (el) {
-        return visible(el) && !(hero && hero.contains(el));
+    /* 3. Brass stat plates drop in one by one */
+    var stats = list(".stat");
+    if (stats.length) {
+      gsap.from(stats, {
+        y: -18, rotation: -1.6, autoAlpha: 0, duration: 0.55, stagger: 0.08,
+        delay: 0.45, ease: "back.out(1.7)", transformOrigin: "50% 0%",
+        clearProps: CLEAR
       });
-      /* De-dupe nested matches (a .panel inside a .card etc.). */
-      targets = targets.filter(function (el, idx) {
-        return !targets.some(function (other, j) { return j !== idx && other.contains(el); });
-      });
-      if (targets.length) {
-        gsap.set(targets, { y: 26, autoAlpha: 0 });
-        window.ScrollTrigger.batch(targets, {
-          start: "top 92%",
-          once: true,
-          onEnter: function (batch) {
-            gsap.to(batch, {
-              y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.07,
-              ease: "power3.out", overwrite: true,
-              clearProps: "transform,opacity,visibility"
-            });
-          }
+    }
+
+    /* 4. Shelf tabs stamp down like a library date stamp */
+    var tabs = list(".shelf-tabs .tab");
+    if (tabs.length) {
+      var stamp = function () {
+        gsap.from(tabs, {
+          scale: 1.18, rotation: -4, autoAlpha: 0, duration: 0.32,
+          stagger: 0.06, ease: "power4.in", clearProps: CLEAR
         });
-        /* Safety net: anything still hidden after 4s (e.g. layout shift)
-           is force-shown. Content must never stay invisible. */
-        setTimeout(function () {
-          targets.forEach(function (el) {
-            if (gsap.getProperty(el, "opacity") === 0) {
-              gsap.set(el, { clearProps: "transform,opacity,visibility" });
-            }
+      };
+      if (hasST) {
+        window.ScrollTrigger.create({
+          trigger: tabs[0], start: "top 94%", once: true, onEnter: stamp
+        });
+      } else {
+        stamp();
+      }
+    }
+
+    /* 5. Signature: book cards pull out from the shelf row —
+       slide in from the left, spine first, slight rotation settle. */
+    var books = list(".book");
+    if (books.length) {
+      var pullOut = function (batch) {
+        gsap.fromTo(batch,
+          { x: -52, rotation: -2.4, autoAlpha: 0 },
+          {
+            x: 0, rotation: 0, autoAlpha: 1, duration: 0.68, stagger: 0.07,
+            ease: "back.out(1.35)", transformOrigin: "0% 85%",
+            overwrite: true, clearProps: CLEAR
           });
-        }, 4000);
+      };
+      if (hasST) {
+        gsap.set(books, { autoAlpha: 0 });
+        window.ScrollTrigger.batch(books, {
+          start: "top 94%",
+          once: true,
+          onEnter: pullOut
+        });
+        safety(books);
+      } else {
+        pullOut(books.slice(0, 8));
       }
-
-      /* ---------- 4. Subtle parallax on decorative glows ---------- */
-      var orbs = pick(".orb, .glow, .blob, .hero-glow, .bg-glow").filter(visible);
-      orbs.slice(0, 4).forEach(function (orb) {
-        gsap.to(orb, {
-          yPercent: 18, ease: "none",
-          scrollTrigger: { trigger: orb.parentElement || document.body, start: "top bottom", end: "bottom top", scrub: 0.6 }
-        });
-      });
-    }
-
-    /* ---------- 5. Magnetic primary buttons (desktop only) ---------- */
-    if (fine) {
-      var btns = pick(".btn-primary, .cta-primary, a.btn, button.btn").filter(visible).slice(0, 10);
-      btns.forEach(function (btn) {
-        var xTo = gsap.quickTo(btn, "x", { duration: 0.35, ease: "power3.out" });
-        var yTo = gsap.quickTo(btn, "y", { duration: 0.35, ease: "power3.out" });
-        btn.addEventListener("pointermove", function (e) {
-          var r = btn.getBoundingClientRect();
-          xTo((e.clientX - r.left - r.width / 2) * 0.18);
-          yTo((e.clientY - r.top - r.height / 2) * 0.28);
-        });
-        btn.addEventListener("pointerleave", function () { xTo(0); yTo(0); });
-      });
     }
   }
 
